@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简约视频播放器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #1a1a1a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        
+        .player-container {
+            width: 100%;
+            max-width: 800px;
+            background: #2a2a2a;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+        
+        .video-container {
+            position: relative;
+            width: 100%;
+            background: #000;
+        }
+        
+        video {
+            width: 100%;
+            display: block;
+            outline: none;
+        }
+        
+        .controls {
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+        
+        .control-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+        
+        .control-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .control-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: #fff;
+        }
+        
+        .loading {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #fff;
+        }
+        
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 3px solid #fff;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="player-container">
+        <div class="video-container">
+            <video id="myVideo">
+                <source src="" type="video/mp4">
+                您的浏览器不支持HTML5视频播放
+            </video>
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="control-btn" id="playBtn">
+                <svg viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z"/>
+                </svg>
+            </button>
+            <button class="control-btn" id="stopBtn">
+                <svg viewBox="0 0 24 24">
+                    <rect x="6" y="6" width="12" height="12"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const video = document.getElementById('myVideo');
+            const playBtn = document.getElementById('playBtn');
+            const stopBtn = document.getElementById('stopBtn');
+            const loading = document.getElementById('loading');
+            
+            // 转换Dropbox链接为直接可播放链接
+            function convertDropboxLink(link) {
+                return link.replace('www.dropbox.com', 'dl.dropboxusercontent.com')
+                          .replace('?dl=0', '');
+            }
+            
+            // 设置视频源
+            const videoUrl = convertDropboxLink('https://www.dropbox.com/scl/fi/y20npy6atdtzxntycw9wf/9-2-1.mp4?rlkey=4omoz6288ifzcuhbjrtndfouq&st=tpq1mb9q&dl=0');
+            video.src = videoUrl;
+            
+            // 显示加载指示器
+            loading.style.display = 'block';
+            
+            // 视频加载事件
+            video.addEventListener('loadeddata', function() {
+                loading.style.display = 'none';
+            });
+            
+            // 视频加载错误事件
+            video.addEventListener('error', function() {
+                loading.style.display = 'none';
+                console.error('视频加载失败');
+            });
+            
+            // 播放按钮功能
+            playBtn.addEventListener('click', function() {
+                if (video.paused) {
+                    video.play();
+                    playBtn.innerHTML = `
+                        <svg viewBox="0 0 24 24">
+                            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                        </svg>
+                    `;
+                } else {
+                    video.pause();
+                    playBtn.innerHTML = `
+                        <svg viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                    `;
+                }
+            });
+            
+            // 停止按钮功能
+            stopBtn.addEventListener('click', function() {
+                video.pause();
+                video.currentTime = 0;
+                playBtn.innerHTML = `
+                    <svg viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                `;
+            });
+            
+            // 视频结束时重置按钮
+            video.addEventListener('ended', function() {
+                video.currentTime = 0;
+                playBtn.innerHTML = `
+                    <svg viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                `;
+            });
+        });
+    </script>
+</body>
+</html>
